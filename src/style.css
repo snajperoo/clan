@@ -558,3 +558,120 @@ body.is-admin .admin-only { display: flex !important; }
 .free-player-item.dragging {
   opacity: 0.5;
 }
+
+
+/* ===== ИСТОРИЯ: ФИКСИРОВАННАЯ ПАНЕЛЬ + ПРОКРУТКА ===== */
+#tab-history {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 100px);
+}
+
+#tab-history .stage-header {
+  flex-shrink: 0;
+}
+
+.history-top-panel {
+  flex-shrink: 0;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.history-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.history-stat-card {
+  border-radius: var(--radius);
+  padding: 20px 25px;
+  text-align: center;
+  border: 2px solid;
+}
+
+.history-stat-card.rating {
+  background: rgba(255,152,0,0.1);
+  border-color: var(--accent-color);
+}
+
+.history-stat-card.tier {
+  background: rgba(255,255,255,0.05);
+  border-color: #555;
+}
+
+.history-stat-card.gears {
+  background: rgba(156,220,254,0.05);
+  border-color: #9cdcfe;
+}
+
+.history-winrate-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.horizontal-history {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  gap: 15px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 15px 0;
+  scroll-behavior: smooth;
+  min-height: 0;
+}
+
+.horizontal-history::-webkit-scrollbar {
+  height: 8px;
+}
+
+.horizontal-history::-webkit-scrollbar-track {
+  background: var(--bg-color);
+  border-radius: 4px;
+}
+
+.horizontal-history::-webkit-scrollbar-thumb {
+  background: var(--accent-color);
+  border-radius: 4px;
+}
+
+.history-card {
+  min-width: 280px;
+  max-width: 280px;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 15px;
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.history-card.win {
+  border-color: var(--success-color);
+  border-width: 2px;
+}
+
+.history-card.loss {
+  border-color: var(--danger-color);
+  border-width: 2px;
+}
+
+@media (max-width: 768px) {
+  .history-stats-row {
+    grid-template-columns: 1fr;
+  }
+  .history-winrate-section {
+    flex-direction: column;
+  }
+}
