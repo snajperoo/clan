@@ -13,7 +13,11 @@ export function checkLogin(loadAllData: () => Promise<void>, loadMyProfile: (p: 
     document.body.classList.add('is-admin')
     const m = document.getElementById('login-modal'); if (m) m.style.display = 'none'
     const lb = document.getElementById('logout-btn'); if (lb) lb.style.display = 'flex'
-    loadAllData()
+    loadAllData().then(async () => {
+      const profile = await import('./profile')
+      profile.renderPlayerList()
+      profile.fillPlayerSelects()
+    })
     showToast('Вход выполнен', 'info')
   } else {
     const player = state.allPlayers.find(p => p.nickname?.toLowerCase() === value.toLowerCase())

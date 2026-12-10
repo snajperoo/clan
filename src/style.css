@@ -275,6 +275,9 @@ tr:hover { background-color: rgba(255, 152, 0, 0.05); }
 /* ADMIN */
 .admin-only { display: none !important; }
 body.is-admin .admin-only { display: flex !important; }
+/* Переопределение для вкладок — они должны скрываться/показываться по классу active */
+body.is-admin .tab-content.admin-only { display: none !important; }
+body.is-admin .tab-content.admin-only.active { display: block !important; }
 
 /* TOMSELECT */
 .ts-wrapper .ts-control {
