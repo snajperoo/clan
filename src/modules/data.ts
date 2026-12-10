@@ -21,6 +21,9 @@ export async function loadAllData() {
   if (players) {
     state.allPlayers = players
     state.activePlayers = players.filter(p => !p.status || p.status === 'в клане')
+    ;(await import('./profile')).renderTops()
+    ;(await import('./profile')).renderPlayerList()
+    ;(await import('./profile')).fillPlayerSelects()
   }
 
   const { data: notesData } = await supabaseClient.from('player_notes').select('*')
