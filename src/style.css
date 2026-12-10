@@ -473,7 +473,8 @@ body.is-admin .admin-only { display: flex !important; }
 .roster-board {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, auto);
   gap: 20px;
 }
 .squad-card {
@@ -560,11 +561,12 @@ body.is-admin .admin-only { display: flex !important; }
 }
 
 
-/* ===== ИСТОРИЯ: ФИКСИРОВАННАЯ ПАНЕЛЬ + ПРОКРУТКА ===== */
+/* ===== ИСТОРИЯ: STICKY ПАНЕЛЬ + ПРОКРУТКА МАТЧЕЙ ===== */
 #tab-history {
   display: flex;
   flex-direction: column;
   height: calc(100vh - 100px);
+  overflow: hidden;
 }
 
 #tab-history .stage-header {
@@ -578,6 +580,9 @@ body.is-admin .admin-only { display: flex !important; }
   border-radius: var(--radius);
   padding: 20px;
   margin-bottom: 20px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 
 .history-stats-row {
@@ -665,6 +670,24 @@ body.is-admin .admin-only { display: flex !important; }
 .history-card.loss {
   border-color: var(--danger-color);
   border-width: 2px;
+}
+
+@media (max-width: 1200px) {
+  .roster-board {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .roster-board {
+    grid-template-columns: 1fr;
+  }
+  .history-stats-row {
+    grid-template-columns: 1fr;
+  }
+  .history-winrate-section {
+    flex-direction: column;
+  }
 }
 
 @media (max-width: 768px) {
