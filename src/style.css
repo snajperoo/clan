@@ -272,9 +272,7 @@ tr:hover { background-color: rgba(255, 152, 0, 0.05); }
 @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
 
-/* ADMIN */
-.admin-only { display: none !important; }
-body.is-admin .admin-only { display: flex !important; }
+
 /* Переопределение для вкладок — они должны скрываться/показываться по классу active */
 body.is-admin .tab-content.admin-only { display: none !important; }
 body.is-admin .tab-content.admin-only.active { display: block !important; }
@@ -313,8 +311,23 @@ body.is-admin .tab-content.admin-only.active { display: block !important; }
   .main-content { margin-left: var(--sidebar-collapsed); }
 }
 
-/* FIX: Tab display */
+
+
+
+/* ===== ADMIN TABS FIX ===== */
+.admin-only { display: none !important; }
+body.is-admin .admin-only { display: flex !important; }
+
+/* Табы всегда подчиняются классу .active, а не admin-only */
 .tab-content { display: none !important; }
 .tab-content.active { display: block !important; }
-body.is-admin .tab-content.admin-only { display: none !important; }
-body.is-admin .tab-content.admin-only.active { display: block !important; }
+
+/* Специфично для вкладки База игроков */
+#tab-profile { display: none !important; }
+body.is-admin #tab-profile { display: block !important; }
+#tab-profile.active { display: block !important; }
+
+/* Layout внутри вкладки */
+#tab-profile .profile-layout { display: flex !important; gap: 20px; height: calc(100vh - 200px); }
+#tab-profile .player-list-panel { display: flex !important; flex-direction: column; }
+#tab-profile .profile-form-panel { display: block !important; }
