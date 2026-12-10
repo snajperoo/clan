@@ -19,7 +19,7 @@ export function renderComparison() {
   const container = document.getElementById('compare-results'); if (!selectEl?.tomselect || !container) return
   const selectedIds = Array.from(selectEl.tomselect.getValue() as string[])
   if (selectedIds.length < 2) { container.innerHTML = '<div style="text-align:center;padding:20px">Выберите двух</div>'; return }
-  const players = selectedIds.map(id => state.allPlayers.find(p => p.id == id)).filter(Boolean)
+  const players = selectedIds.map(id => state.allPlayers.find(p => String(p.id) === String(id))).filter(Boolean)
   let thead = '<thead><tr><th>Характеристика</th>'; players.forEach(p => { thead += `<th>${escapeHtml(p!.nickname)}</th>` }); thead += '</tr></thead>'
 
   const stats = [

@@ -15,7 +15,7 @@ export function initSearchableSelect(id: string, direction: 'up' | 'down' = 'up'
   const el = document.getElementById(id) as HTMLSelectElement | null
   if (!el) return
   if ((el as any).tomselect) (el as any).tomselect.destroy()
-  new TomSelect(el, { create: false, sortField: [{ field: 'text', direction: 'asc' }], maxItems: 1, dropdownDirection: direction })
+  new TomSelect(el, { create: false, sortField: [{ field: 'text', direction: 'asc' }], maxItems: 1, dropdownDirection: direction } as any)
 }
 
 export function escapeHtml(value: unknown): string {
