@@ -26,7 +26,7 @@ export function openTab(evt: MouseEvent, tabName: string) {
   if (title) {
     const labels: Record<string, string> = {
       'tab-tops': 'Топы', 'tab-profile': 'База игроков', 'tab-roster': 'Состав',
-      'tab-compare': 'Сравнение', 'tab-history': 'История', 'tab-calendar': 'Календарь',
+      'tab-compare': 'Сравнение', 'tab-history': 'История',
       'tab-fines': 'Штрафы', 'tab-attendance': 'Посещаемость', 'tab-missed': 'Пропуски',
       'tab-stats': 'Статистика', 'tab-analytics': 'Аналитика'
     };
@@ -34,10 +34,14 @@ export function openTab(evt: MouseEvent, tabName: string) {
   }
 
   if (tabName === 'tab-roster') roster.initDragAndDrop();
-  if (tabName === 'tab-profile') profile.renderPlayerList();
+  if (tabName === 'tab-profile') {
+    console.log('Opening profile tab, players count:', state.allPlayers.length);
+    profile.renderPlayerList();
+    profile.fillPlayerSelects();
+  }
   if (tabName === 'tab-compare') compare.initCompareTab();
   if (tabName === 'tab-history') history.loadMatchHistory();
-    if (tabName === 'tab-fines') fines.loadFines();
+  if (tabName === 'tab-fines') fines.loadFines();
   if (tabName === 'tab-attendance') attendance.loadAttendance();
   if (tabName === 'tab-missed') missed.loadAllMissed();
   if (tabName === 'tab-stats') stats.loadMatchStats();
@@ -70,7 +74,7 @@ Object.assign(w, {
   sortTops: profile.sortTops,
   loadMatchHistory: history.loadMatchHistory, addMatchHistory: history.addMatchHistory,
   updateMatchData: history.updateMatchData, deleteMatch: history.deleteMatch,
-        loadFines: fines.loadFines, addFine: fines.addFine, toggleFineStatus: fines.toggleFineStatus, deleteFine: fines.deleteFine,
+  loadFines: fines.loadFines, addFine: fines.addFine, toggleFineStatus: fines.toggleFineStatus, deleteFine: fines.deleteFine,
   loadAnalytics: analytics.loadAnalytics,
   sendAnalyticsScreenshot: analytics.sendAnalyticsScreenshot, sendRosterScreenshot: analytics.sendRosterScreenshot,
   openPhotoModal: recognition.openPhotoModal, closePhotoModal: recognition.closePhotoModal,
@@ -88,6 +92,6 @@ async function init() {
   await data.loadAllData();
   await backups.checkAndBackupIfStale();
   data.setupRealtimeSync(data.loadAllData, roster.initDragAndDrop, attendance.loadAttendance,
-    missed.loadAllMissed, stats.loadMatchStats, history.loadMatchHistory,
+    missed.loadAllMissed, stats.loadMatchStats, history.loadMatchHistory, analytics.loadAnalytics);
 }
 init();
