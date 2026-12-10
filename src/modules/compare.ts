@@ -10,8 +10,8 @@ export function initCompareTab() {
   if ((periodSelect as any).tomselect) (periodSelect as any).tomselect.destroy()
   let options = ''; state.activePlayers.forEach(p => { options += `<option value="${p.id}">${escapeHtml(p.nickname)}</option>` })
   select.innerHTML = options
-  new TomSelect(select, { create: false, sortField: { field: 'text', direction: 'asc' }, maxItems: 4, plugins: ['remove_button'], onChange: () => renderComparison() })
-  new TomSelect(periodSelect, { create: false, onChange: () => renderComparison() })
+  new TomSelect(select, { create: false, sortField: [{ field: 'text', direction: 'asc' }], maxItems: 4, plugins: ['remove_button'], onChange: () => renderComparison() })
+  new TomSelect(periodSelect, { create: false, sortField: [{ field: 'text', direction: 'asc' }], onChange: () => renderComparison() })
 }
 
 export function renderComparison() {
@@ -40,8 +40,8 @@ export function renderComparison() {
       const val = p![stat.key as any]
       if (stat.isBool) tbody += `<td>${val ? '<span class="compare-winner">🔨</span>' : '❌'}</td>`
       else if (stat.higher) {
-        const numVal = parseFloat(val) || 0
-        const isWinner = numVal === bestVal && players.filter(x => (parseFloat(x[stat.key as any]) || 0) === bestVal).length < players.length
+        const numVal = parseFloat(String(val)) || 0
+        const isWinner = numVal === bestVal && players.filter(x => (parseFloat(String(x[stat.key as any])) || 0) === bestVal).length < players.length
         tbody += `<td class="${isWinner ? 'compare-winner' : ''}">${val || '-'}</td>`
       } else tbody += `<td>${val || '-'}</td>`
     })
