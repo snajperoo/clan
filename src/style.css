@@ -589,28 +589,28 @@ body.is-admin .admin-only { display: flex !important; }
 }
 
 
-/* ===== ИСТОРИЯ: ПАНЕЛЬ СВЕРХУ + ПРОКРУТКА МАТЧЕЙ ===== */
+
+
+
+/* ===== ИСТОРИЯ: STICKY ПАНЕЛЬ + ГОРИЗОНТАЛЬНАЯ ПРОКРУТКА ===== */
 #tab-history {
-  display: flex;
-  flex-direction: column;
-  height: calc(100vh - 140px);
-  overflow: hidden;
+  /* обычный flow, без overflow hidden */
 }
 
 .history-top-panel {
-  flex-shrink: 0;
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
-  padding: 20px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg-color);
+  padding: 15px 0;
   margin-bottom: 15px;
 }
 
 .history-stats-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  margin-bottom: 20px;
+  gap: 15px;
+  margin-bottom: 15px;
 }
 
 .history-stat-card {
@@ -639,27 +639,25 @@ body.is-admin .admin-only { display: flex !important; }
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 40px;
-  margin-bottom: 15px;
+  gap: 30px;
+  margin-bottom: 10px;
   flex-wrap: wrap;
 }
 
+/* Контейнер матчей с горизонтальной прокруткой */
 .horizontal-history {
-  flex: 1;
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
   gap: 15px;
   overflow-x: auto;
-  overflow-y: auto;
-  padding: 10px 0;
+  overflow-y: visible;
+  padding: 15px 5px;
   scroll-behavior: smooth;
-  min-height: 0;
 }
 
 .horizontal-history::-webkit-scrollbar {
   height: 8px;
-  width: 8px;
 }
 
 .horizontal-history::-webkit-scrollbar-track {
@@ -673,15 +671,15 @@ body.is-admin .admin-only { display: flex !important; }
 }
 
 .history-card {
-  min-width: 280px;
-  max-width: 280px;
+  min-width: 260px;
+  max-width: 260px;
   background: var(--card-bg);
   border-radius: var(--radius);
   padding: 15px;
   border: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
@@ -693,4 +691,13 @@ body.is-admin .admin-only { display: flex !important; }
 .history-card.loss {
   border-color: var(--danger-color);
   border-width: 2px;
+}
+
+@media (max-width: 768px) {
+  .history-stats-row {
+    grid-template-columns: 1fr;
+  }
+  .history-winrate-section {
+    flex-direction: column;
+  }
 }

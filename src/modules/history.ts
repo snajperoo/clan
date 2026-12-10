@@ -101,7 +101,12 @@ function updateHistoryStats(rating: number, tierName: string, gears: number, win
 export async function addMatchHistory() {
   const date = prompt('Дата (ГГГГ-ММ-ДД):', new Date().toISOString().split('T')[0]); if (!date) return
   const seasonId = (state.activeSeasonId === 'all' || !state.activeSeasonId) ? 1 : state.activeSeasonId
-  const { data: lastMatch } = await supabaseClient.from('clan_matches').select('stage_number').order('stage_number', { ascending: false }).limit(1).single();
+  // Получаем последний stage_number и увеличиваем на 1 (макс 12)
+  const { data: lastMatch } = await supabaseClient.from('clan_matches').select('stage_number').order('stage_number', { ascending: false }).limit(1).maybeSingle()
+  const nextStage = lastMatch?.stage_number ? Math.min(lastMatch.stage_number + 1, 12) : 1
+  await supabaseClient.from('clan_matches').insert([{ match_date: date, clan_score: 0, enemy_points: 0, enemy_name: 'Новый', map_name: 'Низина', stage_number: nextStage, season_id: seasonId }])
+  showToast('Добавлен (Этап ' + nextStage + ')', 'success'); loadMatchHistory()
+} = await supabaseClient.from('clan_matches').select('stage_number').order('stage_number', { ascending: false }).limit(1).single();
   const nextStage = lastMatch?.stage_number ? Math.min(lastMatch.stage_number + 1, 12) : 1;
   await supabaseClient.from('clan_matches').insert([{ match_date: date, clan_score: 0, enemy_points: 0, enemy_name: 'Новый', map_name: 'Низина', stage_number: nextStage, season_id: seasonId }])
   showToast('Добавлен', 'success'); loadMatchHistory()
