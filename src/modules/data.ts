@@ -74,7 +74,7 @@ function populateProfileDropdowns() {
   state.SQUADS_CONFIG[0].roles.forEach(r => { roleSelect.innerHTML += `<option value="${r}">${r}</option>` })
 }
 
-export function setupRealtimeSync(loadAllData: () => Promise<void>, initDragAndDrop: () => void, loadAttendance: () => Promise<void>, loadAllMissed: () => Promise<void>, loadMatchStats: () => Promise<void>, loadMatchHistory: () => Promise<void>, loadCalendar: () => Promise<void>, loadAnalytics: () => Promise<void>) {
+export function setupRealtimeSync(loadAllData: () => Promise<void>, initDragAndDrop: () => void, loadAttendance: () => Promise<void>, loadAllMissed: () => Promise<void>, loadMatchStats: () => Promise<void>, loadMatchHistory: () => Promise<void>, loadAnalytics: () => Promise<void>) {
   supabaseClient.channel('schema-db-changes').on('postgres_changes', { event: '*', schema: 'public' }, () => {
     loadAllData().then(() => {
       if (document.getElementById('tab-roster')?.classList.contains('active')) initDragAndDrop()
@@ -82,8 +82,7 @@ export function setupRealtimeSync(loadAllData: () => Promise<void>, initDragAndD
       if (document.getElementById('tab-missed')?.classList.contains('active')) loadAllMissed()
       if (document.getElementById('tab-stats')?.classList.contains('active')) loadMatchStats()
       if (document.getElementById('tab-history')?.classList.contains('active')) loadMatchHistory()
-      if (document.getElementById('tab-calendar')?.classList.contains('active')) loadCalendar()
-      if (document.getElementById('tab-analytics')?.classList.contains('active')) loadAnalytics()
+            if (document.getElementById('tab-analytics')?.classList.contains('active')) loadAnalytics()
     })
   }).subscribe()
 }
