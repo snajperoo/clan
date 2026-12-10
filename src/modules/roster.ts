@@ -3,6 +3,7 @@ import { state } from '../state/global'
 import { showToast, escapeHtml } from '../utils/ui'
 
 export function initDragAndDrop(filterText = '') {
+  console.log('initDragAndDrop called, players:', state.activePlayers.length, 'squads:', state.SQUADS_CONFIG.length);
   const board = document.getElementById('roster-board'); if (!board) return; board.innerHTML = ''
   state.SQUADS_CONFIG.forEach(sq => {
     const card = document.createElement('div'); card.className = 'squad-card'; let rH = ''

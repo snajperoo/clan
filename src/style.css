@@ -462,3 +462,99 @@ body.is-admin .admin-only { display: flex !important; }
   .history-stats-row { grid-template-columns: 1fr; }
   .history-winrate-section { flex-direction: column; }
 }
+
+
+/* ===== ROSTER GRID LAYOUT ===== */
+.roster-layout {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.roster-board {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+.squad-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 15px;
+  border: 1px solid var(--border-color);
+}
+.squad-title {
+  text-align: center;
+  color: var(--accent-color);
+  font-weight: bold;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--border-color);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 1em;
+}
+.role-slot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  border-radius: var(--radius);
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  min-height: 42px;
+  transition: 0.2s;
+}
+.role-slot.drag-over {
+  border-color: var(--success-color);
+  background: rgba(76, 175, 80, 0.1);
+}
+.role-slot span {
+  font-size: 0.9em;
+  font-weight: bold;
+  font-family: 'Courier New', monospace;
+}
+.role-slot .player-name {
+  color: var(--accent-color);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.role-slot .empty-slot {
+  color: var(--text-muted);
+}
+.free-players-panel {
+  width: 300px;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 15px;
+  border: 1px solid var(--border-color);
+  position: sticky;
+  top: 10px;
+  min-height: 200px;
+}
+.free-players-panel h3 {
+  margin-top: 0;
+  color: var(--accent-color);
+  text-transform: uppercase;
+  font-size: 1em;
+  margin-bottom: 10px;
+}
+.free-player-item {
+  background: var(--input-bg);
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  margin-bottom: 6px;
+  cursor: grab;
+  border: 1px solid var(--border-color);
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  font-size: 0.9em;
+  transition: 0.2s;
+}
+.free-player-item:hover {
+  border-color: var(--accent-color);
+  transform: translateX(3px);
+}
+.free-player-item.dragging {
+  opacity: 0.5;
+}

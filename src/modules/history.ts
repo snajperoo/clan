@@ -75,7 +75,7 @@ export async function loadMatchHistory() {
 
     timeline.innerHTML += `
       <div class="history-card ${scoreClass}">
-        <div style="font-size:0.8em;color:var(--accent-color)">Этап ${match.stage_number ?? '-'}</div>
+        <div style="font-size:0.9em;color:var(--accent-color);font-weight:bold">Этап ${match.stage_number ?? '-'}</div>
         <div style="font-size:0.85em;color:#9cdcfe">🗺️ ${escapeHtml(mapName)}</div>
         <div style="font-size:0.8em;color:var(--text-muted)">${dateStr}</div>
         <div style="font-size:0.95em;font-weight:bold;margin-top:5px">vs ${escapeHtml(opponent)}</div>
@@ -101,7 +101,9 @@ function updateHistoryStats(rating: number, tierName: string, gears: number, win
 export async function addMatchHistory() {
   const date = prompt('Дата (ГГГГ-ММ-ДД):', new Date().toISOString().split('T')[0]); if (!date) return
   const seasonId = (state.activeSeasonId === 'all' || !state.activeSeasonId) ? 1 : state.activeSeasonId
-  await supabaseClient.from('clan_matches').insert([{ match_date: date, clan_score: 0, enemy_points: 0, enemy_name: 'Новый', map_name: 'Низина', season_id: seasonId }])
+  const { data: lastMatch } = await supabaseClient.from('clan_matches').select('stage_number').order('stage_number', { ascending: false }).limit(1).single();
+  const nextStage = lastMatch?.stage_number ? Math.min(lastMatch.stage_number + 1, 12) : 1;
+  await supabaseClient.from('clan_matches').insert([{ match_date: date, clan_score: 0, enemy_points: 0, enemy_name: 'Новый', map_name: 'Низина', stage_number: nextStage, season_id: seasonId }])
   showToast('Добавлен', 'success'); loadMatchHistory()
 }
 
