@@ -42,16 +42,15 @@ export async function loadMatchHistory() {
     if (sA !== sB) return sA - sB
     return String(a.match_date || '').localeCompare(String(b.match_date || ''))
   })
-  let currentCalcRating = 1000
 
   ordered.forEach(match => {
     const dateStr = match.match_date ? new Date(match.match_date).toLocaleDateString('ru-RU') : 'Дата не указана'
     const cScore = match.clan_score || 0, eScore = match.enemy_points || 0
     const opponent = match.enemy_name || 'Неизвестный враг', mapName = match.map_name || 'Не указана'
     let scoreClass = '', winText = '', gearsEarned = 0
-    const tierAtMatch = getTierData(currentCalcRating)
-    if (cScore > eScore) { scoreClass = 'win'; winText = 'ПОБЕДА'; gearsEarned = tierAtMatch.winGears; currentCalcRating += 50 }
-    else if (cScore < eScore) { scoreClass = 'loss'; winText = 'ПОРАЖЕНИЕ'; if (cScore >= eScore * 0.2) gearsEarned = tierAtMatch.lossGears; currentCalcRating -= 50 }
+    const tierAtMatch = getTierData(totalRating)
+    if (cScore > eScore) { scoreClass = 'win'; winText = 'ПОБЕДА'; gearsEarned = tierAtMatch.winGears }
+    else if (cScore < eScore) { scoreClass = 'loss'; winText = 'ПОРАЖЕНИЕ'; if (cScore >= eScore * 0.2) gearsEarned = tierAtMatch.lossGears }
     else winText = 'НИЧЬЯ'
     if (match.gears_earned !== null && match.gears_earned !== undefined) gearsEarned = match.gears_earned
 
@@ -99,17 +98,19 @@ function updateHistoryStats(rating: number, tierName: string, gears: number, win
 }
 
 export async function addMatchHistory() {
-  const date = prompt('Дата (ГГГГ-ММ-ДД):', new Date().toISOString().split('T')[0]); if (!date) return
+  const date = prompt('Дата (ГГГГ-ММ-ДД):', new Date().toISOString().split('T')[0])
+  if (!date) return
   const seasonId = (state.activeSeasonId === 'all' || !state.activeSeasonId) ? 1 : state.activeSeasonId
-  // Получаем последний stage_number и увеличиваем на 1 (макс 12)
+  // Авто-нумерация этапа: берём последний stage_number + 1, макс 12
   const { data: lastMatch } = await supabaseClient.from('clan_matches').select('stage_number').order('stage_number', { ascending: false }).limit(1).maybeSingle()
   const nextStage = lastMatch?.stage_number ? Math.min(lastMatch.stage_number + 1, 12) : 1
-  await supabaseClient.from('clan_matches').insert([{ match_date: date, clan_score: 0, enemy_points: 0, enemy_name: 'Новый', map_name: 'Низина', stage_number: nextStage, season_id: seasonId }])
-  showToast('Добавлен (Этап ' + nextStage + ')', 'success'); loadMatchHistory()
-} = await supabaseClient.from('clan_matches').select('stage_number').order('stage_number', { ascending: false }).limit(1).single();
-  const nextStage = lastMatch?.stage_number ? Math.min(lastMatch.stage_number + 1, 12) : 1;
-  await supabaseClient.from('clan_matches').insert([{ match_date: date, clan_score: 0, enemy_points: 0, enemy_name: 'Новый', map_name: 'Низина', stage_number: nextStage, season_id: seasonId }])
-  showToast('Добавлен', 'success'); loadMatchHistory()
+  const { error } = await supabaseClient.from('clan_matches').insert([{
+    match_date: date, clan_score: 0, enemy_points: 0, enemy_name: 'Новый',
+    map_name: 'Низина', stage_number: nextStage, season_id: seasonId
+  }])
+  if (error) { showToast('Ошибка: ' + error.message, 'error'); return }
+  showToast('Добавлен (Этап ' + nextStage + ')', 'success')
+  loadMatchHistory()
 }
 
 export async function updateMatchData(id: number, field: string, value: string) {
