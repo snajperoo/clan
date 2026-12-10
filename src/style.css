@@ -559,12 +559,11 @@ body.is-admin .admin-only { display: flex !important; }
 }
 
 
-/* ===== ИСТОРИЯ: ПАНЕЛЬ ВСЕГДА ПО ЦЕНТРУ ===== */
+/* ===== ИСТОРИЯ: ГОРИЗОНТАЛЬНАЯ ПРОКРУТКА ===== */
 #tab-history {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 100px);
-  overflow: hidden;
+  min-height: calc(100vh - 100px);
 }
 
 #tab-history .stage-header {
@@ -623,15 +622,15 @@ body.is-admin .admin-only { display: flex !important; }
 }
 
 .horizontal-history {
-  flex: 1;
   display: flex;
   flex-direction: row;
+  flex-wrap: nowrap;
   gap: 15px;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 15px 0;
   scroll-behavior: smooth;
-  min-height: 0;
+  min-height: 400px;
 }
 
 .horizontal-history::-webkit-scrollbar {
@@ -659,6 +658,7 @@ body.is-admin .admin-only { display: flex !important; }
   flex-direction: column;
   gap: 8px;
   flex-shrink: 0;
+  flex-grow: 0;
 }
 
 .history-card.win {
