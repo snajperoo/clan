@@ -312,3 +312,9 @@ body.is-admin .tab-content.admin-only.active { display: block !important; }
   .sidebar .logo-text, .sidebar .nav-label { display: none; }
   .main-content { margin-left: var(--sidebar-collapsed); }
 }
+
+/* FIX: Tab display */
+.tab-content { display: none !important; }
+.tab-content.active { display: block !important; }
+body.is-admin .tab-content.admin-only { display: none !important; }
+body.is-admin .tab-content.admin-only.active { display: block !important; }
