@@ -592,18 +592,31 @@ body.is-admin .admin-only { display: flex !important; }
 
 
 
-/* ===== ИСТОРИЯ: STICKY ПАНЕЛЬ + ГОРИЗОНТАЛЬНАЯ ПРОКРУТКА ===== */
+
+
+@media (max-width: 768px) {
+  .history-stats-row {
+    grid-template-columns: 1fr;
+  }
+  .history-winrate-section {
+    flex-direction: column;
+  }
+}
+
+
+/* ===== ИСТОРИЯ: STICKY ПАНЕЛЬ ===== */
 #tab-history {
-  /* обычный flow, без overflow hidden */
+  position: relative;
 }
 
 .history-top-panel {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 100;
   background: var(--bg-color);
   padding: 15px 0;
   margin-bottom: 15px;
+  border-bottom: 2px solid var(--border-color);
 }
 
 .history-stats-row {
@@ -644,7 +657,6 @@ body.is-admin .admin-only { display: flex !important; }
   flex-wrap: wrap;
 }
 
-/* Контейнер матчей с горизонтальной прокруткой */
 .horizontal-history {
   display: flex;
   flex-direction: row;
