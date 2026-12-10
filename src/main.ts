@@ -12,7 +12,6 @@ import * as missed from './modules/missed';
 import * as stats from './modules/stats';
 import * as compare from './modules/compare';
 import * as history from './modules/history';
-import * as calendar from './modules/calendar';
 import * as fines from './modules/fines';
 import * as analytics from './modules/analytics';
 import * as recognition from './modules/recognition';
@@ -38,8 +37,7 @@ export function openTab(evt: MouseEvent, tabName: string) {
   if (tabName === 'tab-profile') profile.renderPlayerList();
   if (tabName === 'tab-compare') compare.initCompareTab();
   if (tabName === 'tab-history') history.loadMatchHistory();
-  if (tabName === 'tab-calendar') calendar.loadCalendar();
-  if (tabName === 'tab-fines') fines.loadFines();
+    if (tabName === 'tab-fines') fines.loadFines();
   if (tabName === 'tab-attendance') attendance.loadAttendance();
   if (tabName === 'tab-missed') missed.loadAllMissed();
   if (tabName === 'tab-stats') stats.loadMatchStats();
@@ -72,10 +70,7 @@ Object.assign(w, {
   sortTops: profile.sortTops,
   loadMatchHistory: history.loadMatchHistory, addMatchHistory: history.addMatchHistory,
   updateMatchData: history.updateMatchData, deleteMatch: history.deleteMatch,
-  loadCalendar: calendar.loadCalendar, addUpcomingMatch: calendar.addUpcomingMatch,
-  generateBulkCalendar: calendar.generateBulkCalendar, deleteCalendarEvents: calendar.deleteCalendarEvents,
-  moveCalendarToHistory: calendar.moveCalendarToHistory,
-  loadFines: fines.loadFines, addFine: fines.addFine, toggleFineStatus: fines.toggleFineStatus, deleteFine: fines.deleteFine,
+        loadFines: fines.loadFines, addFine: fines.addFine, toggleFineStatus: fines.toggleFineStatus, deleteFine: fines.deleteFine,
   loadAnalytics: analytics.loadAnalytics,
   sendAnalyticsScreenshot: analytics.sendAnalyticsScreenshot, sendRosterScreenshot: analytics.sendRosterScreenshot,
   openPhotoModal: recognition.openPhotoModal, closePhotoModal: recognition.closePhotoModal,
