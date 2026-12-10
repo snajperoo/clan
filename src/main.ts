@@ -89,6 +89,5 @@ async function init() {
   await backups.checkAndBackupIfStale();
   data.setupRealtimeSync(data.loadAllData, roster.initDragAndDrop, attendance.loadAttendance,
     missed.loadAllMissed, stats.loadMatchStats, history.loadMatchHistory,
-    calendar.loadCalendar, analytics.loadAnalytics);
 }
 init();
