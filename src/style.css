@@ -529,8 +529,6 @@ body.is-admin .admin-only { display: flex !important; }
   border-radius: var(--radius);
   padding: 15px;
   border: 1px solid var(--border-color);
-  position: sticky;
-  top: 10px;
   min-height: 200px;
 }
 .free-players-panel h3 {
@@ -561,7 +559,7 @@ body.is-admin .admin-only { display: flex !important; }
 }
 
 
-/* ===== ИСТОРИЯ: STICKY ПАНЕЛЬ + ПРОКРУТКА МАТЧЕЙ ===== */
+/* ===== ИСТОРИЯ: ПАНЕЛЬ ВСЕГДА ПО ЦЕНТРУ ===== */
 #tab-history {
   display: flex;
   flex-direction: column;
@@ -583,6 +581,7 @@ body.is-admin .admin-only { display: flex !important; }
   position: sticky;
   top: 0;
   z-index: 10;
+  width: 100%;
 }
 
 .history-stats-row {
