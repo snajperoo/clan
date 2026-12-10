@@ -90,6 +90,7 @@
       </header>
 
       <div class="content-area">
+
         <!-- ТОПЫ -->
         <div id="tab-tops" class="tab-content active">
           <div id="loading-tops">Загрузка данных...</div>
@@ -248,18 +249,114 @@
                 <div><span style="color:var(--text-muted);">Всего:</span> <strong id="hr-total">0</strong> игр</div>
               </div>
             </div>
-            <div style="display:flex; justify-content:center; margin: 20px 0;" class="admin-only">
+            <div style="display:flex; justify-content:center;" class="admin-only">
               <button class="btn" onclick="addMatchHistory()">Добавить матч</button>
             </div>
           </div>
           <div class="horizontal-history" id="history-timeline"></div>
         </div>
+
+        <!-- ШТРАФЫ -->
+        <div id="tab-fines" class="tab-content">
+          <h2 style="text-align:center; color:var(--accent-color); margin-bottom: 20px; text-transform: uppercase;">Штрафы</h2>
+          <div style="background:var(--card-bg); padding:15px; border-radius:var(--radius); margin-bottom:20px; display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; border:1px solid var(--border-color);">
+            <div class="form-group" style="flex:2; margin:0;"><label>Боец</label><select id="fine-player"></select></div>
+            <div class="form-group" style="flex:2; margin:0;"><label>Причина</label><input type="text" id="fine-reason"></div>
+            <div class="form-group" style="flex:1; margin:0;"><label>Сумма</label><input type="number" id="fine-amount"></div>
+            <button class="btn" onclick="addFine()">Добавить</button>
+          </div>
+          <table><thead><tr><th>Боец</th><th>Причина</th><th>Сумма</th><th>Статус</th><th>Действия</th></tr></thead><tbody id="fines-table-body"></tbody></table>
+        </div>
+
+        <!-- ПОСЕЩАЕМОСТЬ -->
+        <div id="tab-attendance" class="tab-content">
+          <div class="stage-header">
+            <h2 style="color:var(--accent-color); margin:0; text-transform: uppercase;">Посещаемость</h2>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <button class="btn" onclick="addTournament()">+ Турнир</button>
+              <button class="btn btn-danger" onclick="deleteTournament()">- Турнир</button>
+            </div>
+          </div>
+          <input type="text" id="attendance-search" placeholder="ПОИСК..." oninput="loadAttendance()" class="search-input">
+          <div style="background:var(--card-bg); padding:15px; border-radius:var(--radius); margin-bottom:20px; border:1px solid var(--border-color);">
+            <button class="btn" onclick="document.getElementById('attendance-photo').click()" style="width:100%; padding:12px; font-size:1.1em; background:var(--accent-color); color:#000;">ЗАГРУЗИТЬ ФОТО</button>
+            <input type="file" id="attendance-photo" multiple accept="image/*" style="display:none;" onchange="openPhotoModal(this)">
+            <div id="photo-status" style="color:var(--success-color); font-weight:bold; text-align:center; margin-top:15px; font-size:1em; text-transform: uppercase;"></div>
+          </div>
+          <div id="attendance-container"></div>
+        </div>
+
+        <!-- ПРОПУСКИ -->
+        <div id="tab-missed" class="tab-content">
+          <div class="stage-header"><h2 style="color:var(--danger-color); margin:0; text-transform: uppercase;">Пропуски</h2></div>
+          <div style="overflow-x: auto;"><table class="attendance-table"><thead><tr><th style="width: 20%;">Боец</th><th style="width: 15%;">Кол-во</th><th style="width: 65%;">Детали</th></tr></thead><tbody id="missed-table-body"></tbody></table></div>
+        </div>
+
+        <!-- СТАТИСТИКА -->
+        <div id="tab-stats" class="tab-content">
+          <div class="stage-header">
+            <h2 style="color:var(--accent-color); margin:0; text-transform: uppercase;">Статистика</h2>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <button class="btn" onclick="addTournament()">+ Турнир</button>
+              <button class="btn btn-danger" onclick="deleteTournament()">- Турнир</button>
+            </div>
+          </div>
+          <input type="text" id="stats-search" placeholder="ПОИСК..." oninput="loadMatchStats()" class="search-input">
+          <div id="stats-container"></div>
+        </div>
+
+        <!-- АНАЛИТИКА -->
+        <div id="tab-analytics" class="tab-content">
+          <div class="stage-header">
+            <h2 style="color:var(--accent-color); margin:0; text-transform: uppercase;">Аналитика</h2>
+            <button class="btn admin-only" onclick="sendAnalyticsScreenshot()" style="background:#5865F2; color:white;">Опубликовать</button>
+          </div>
+          <div class="analytics-grid">
+            <div class="analytics-card">
+              <h3 style="color:var(--accent-color); text-align:center; margin-bottom:15px; text-transform: uppercase;">ТОП КД</h3>
+              <table id="top-kd-table" style="width:100%;"><thead><tr><th>#</th><th>Боец</th><th>КД</th></tr></thead><tbody></tbody></table>
+            </div>
+            <div class="analytics-card">
+              <h3 style="color:var(--success-color); text-align:center; margin-bottom:15px; text-transform: uppercase;">ТОП КДА</h3>
+              <table id="top-kda-table" style="width:100%;"><thead><tr><th>#</th><th>Боец</th><th>КДА</th></tr></thead><tbody></tbody></table>
+            </div>
+            <div class="analytics-card">
+              <h3 style="color:var(--accent-color); text-align:center; margin-bottom:15px; text-transform: uppercase;">ТОП ОЧКИ</h3>
+              <table id="top-points-table" style="width:100%;"><thead><tr><th>#</th><th>Боец</th><th>Очки</th></tr></thead><tbody></tbody></table>
+            </div>
+            <div class="analytics-card">
+              <h3 style="color:#9cdcfe; text-align:center; margin-bottom:15px; text-transform: uppercase;">СТАТИСТИКА ПО КАРТАМ</h3>
+              <table id="map-stats-table" style="width:100%;">
+                <thead><tr><th>Карта</th><th>Игр</th><th>Победы</th><th>Винрейт</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="stats-summary">
+            <div><span style="color:var(--text-muted);">Всего:</span> <strong id="stat-total-players">0</strong></div>
+            <div><span style="color:var(--text-muted);">В отрядах:</span> <strong id="stat-in-squads">0</strong></div>
+            <div><span style="color:var(--text-muted);">Резерв:</span> <strong id="stat-free">0</strong></div>
+          </div>
+          <div class="analytics-card" style="margin-top: 25px;">
+            <h3 style="color:var(--accent-color); text-align:center; margin-top:0; text-transform: uppercase;">Средние</h3>
+            <div class="stats-summary" style="margin-top:15px;">
+              <div><span style="color:var(--text-muted); font-size:0.8em;">КД (этап)</span><br><strong id="avg-kd-stage" style="font-size:1.5em; color:var(--accent-color);">0.00</strong></div>
+              <div><span style="color:var(--text-muted); font-size:0.8em;">КДА (этап)</span><br><strong id="avg-kda-stage" style="font-size:1.5em; color:var(--accent-color);">0.00</strong></div>
+              <div><span style="color:var(--text-muted); font-size:0.8em;">Очки (этап)</span><br><strong id="avg-points-stage" style="font-size:1.5em; color:var(--accent-color);">0</strong></div>
+            </div>
+            <div class="stats-summary" style="margin-top:15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+              <div><span style="color:var(--text-muted); font-size:0.8em;">Общий КД</span><br><strong id="avg-kd-total" style="font-size:1.5em; color: var(--success-color);">0.00</strong></div>
+              <div><span style="color:var(--text-muted); font-size:0.8em;">Общий КДА</span><br><strong id="avg-kda-total" style="font-size:1.5em; color: var(--success-color);">0.00</strong></div>
+              <div><span style="color:var(--text-muted); font-size:0.8em;">Общие очки</span><br><strong id="avg-points-total" style="font-size:1.5em; color: var(--success-color);">0</strong></div>
+            </div>
+          </div>
+        </div>
+
       </div>
     </main>
   </div>
-  </div>
-  </div>
 
+  <!-- МОДАЛКИ -->
   <div id="login-modal" class="modal-overlay" style="display:flex">
     <div class="modal-content" style="text-align:center">
       <h2 style="color:var(--accent-color);margin-top:0;text-transform:uppercase">Вход</h2>
