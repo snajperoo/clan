@@ -679,11 +679,23 @@ html, body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ===== ИСТОРИЯ: ФИКСИРОВАННАЯ ПАНЕЛЬ + ПРОКРУТКА МАТЧЕЙ ===== */
+
+
+@media (max-width: 768px) {
+  .history-stats-row {
+    grid-template-columns: 1fr;
+  }
+  .history-winrate-section {
+    flex-direction: column;
+  }
+}
+
+
+/* ===== ИСТОРИЯ: ФИКСИРОВАННАЯ ПАНЕЛЬ + ПРОКРУТКА ===== */
 #tab-history {
   display: none !important;
   flex-direction: column;
-  height: calc(100vh - 140px);
+  height: calc(100vh - 160px);
   overflow: hidden;
 }
 
@@ -692,7 +704,7 @@ html, body {
 }
 
 .history-top-panel {
-  flex-shrink: 0 !important;
+  flex-shrink: 0;
   background: var(--bg-color);
   padding: 15px 0;
   border-bottom: 2px solid var(--border-color);
@@ -738,19 +750,20 @@ html, body {
 }
 
 .horizontal-history {
-  flex: 1 !important;
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
   gap: 15px;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
+  overflow-x: auto;
+  overflow-y: auto;
   padding: 15px 5px;
   align-items: flex-start;
 }
 
 .horizontal-history::-webkit-scrollbar {
   height: 8px;
+  width: 8px;
 }
 
 .horizontal-history::-webkit-scrollbar-track {
@@ -764,15 +777,15 @@ html, body {
 }
 
 .history-card {
-  min-width: 260px;
-  max-width: 260px;
+  min-width: 240px;
+  max-width: 240px;
   background: var(--card-bg);
   border-radius: var(--radius);
   padding: 15px;
   border: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
 }
 

@@ -44,9 +44,9 @@ export async function loadMatchHistory() {
   })
 
   ordered.forEach(match => {
-    const dateStr = match.match_date ? new Date(match.match_date).toLocaleDateString('ru-RU') : 'Дата не указана'
+    const dateStr = match.match_date ? new Date(match.match_date).toLocaleDateString('ru-RU') : 'Без даты'
     const cScore = match.clan_score || 0, eScore = match.enemy_points || 0
-    const opponent = match.enemy_name || 'Неизвестный враг', mapName = match.map_name || 'Не указана'
+    const opponent = match.enemy_name || 'Неизвестный', mapName = match.map_name || '—'
     let scoreClass = '', winText = '', gearsEarned = 0
     const tierAtMatch = getTierData(totalRating)
     if (cScore > eScore) { scoreClass = 'win'; winText = 'ПОБЕДА'; gearsEarned = tierAtMatch.winGears }
@@ -54,34 +54,36 @@ export async function loadMatchHistory() {
     else winText = 'НИЧЬЯ'
     if (match.gears_earned !== null && match.gears_earned !== undefined) gearsEarned = match.gears_earned
 
-    const adminEdit = state.isAdmin ? `
-      <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-color);display:flex;flex-direction:column;gap:7px">
-        <label style="font-size:0.72em;color:var(--text-muted);font-weight:bold">ДАТА МАТЧА</label>
-        <input type="date" value="${match.match_date || ''}" onchange="window.updateMatchData(${match.id}, 'match_date', this.value)" style="background:var(--input-bg);color:var(--text-color);border:1px solid var(--border-color);padding:6px;border-radius:4px;font-size:0.85em">
-        <label style="font-size:0.72em;color:var(--text-muted);font-weight:bold">НАЗВАНИЕ ВРАЖЕСКОГО КЛАНА</label>
-        <input type="text" value="${escapeHtml(match.enemy_name || '')}" onchange="window.updateMatchData(${match.id}, 'enemy_name', this.value)" placeholder="Например: Enemy Clan" style="background:var(--input-bg);color:var(--text-color);border:1px solid var(--border-color);padding:7px;border-radius:4px;font-size:0.85em">
-        <label style="font-size:0.72em;color:var(--text-muted);font-weight:bold">КАРТА</label>
-        <input type="text" value="${escapeHtml(match.map_name || '')}" onchange="window.updateMatchData(${match.id}, 'map_name', this.value)" placeholder="Введите название карты" style="background:var(--input-bg);color:#ff9800;border:1px solid var(--border-color);padding:7px;border-radius:4px;font-size:0.85em;font-weight:bold">
-        <label style="font-size:0.72em;color:var(--text-muted);font-weight:bold">СЧЁТ МАТЧА</label>
+    const editForm = `
+      <div class="history-edit-form" style="display:none;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border-color);flex-direction:column;gap:5px">
+        <label style="font-size:0.7em;color:var(--text-muted);font-weight:bold">ДАТА</label>
+        <input type="date" value="${match.match_date || ''}" onchange="window.updateMatchData(${match.id}, 'match_date', this.value)" style="background:var(--input-bg);color:var(--text-color);border:1px solid var(--border-color);padding:5px;border-radius:4px;font-size:0.8em">
+        <label style="font-size:0.7em;color:var(--text-muted);font-weight:bold">ВРАГ</label>
+        <input type="text" value="${escapeHtml(match.enemy_name || '')}" onchange="window.updateMatchData(${match.id}, 'enemy_name', this.value)" style="background:var(--input-bg);color:var(--text-color);border:1px solid var(--border-color);padding:5px;border-radius:4px;font-size:0.8em">
+        <label style="font-size:0.7em;color:var(--text-muted);font-weight:bold">КАРТА</label>
+        <input type="text" value="${escapeHtml(match.map_name || '')}" onchange="window.updateMatchData(${match.id}, 'map_name', this.value)" style="background:var(--input-bg);color:#ff9800;border:1px solid var(--border-color);padding:5px;border-radius:4px;font-size:0.8em;font-weight:bold">
+        <label style="font-size:0.7em;color:var(--text-muted);font-weight:bold">СЧЁТ (МЫ : ВРАГ)</label>
         <div style="display:flex;gap:5px">
-          <input type="number" min="0" step="1" value="${cScore}" onchange="window.updateMatchData(${match.id}, 'clan_score', this.value)" placeholder="STALZONE" style="min-width:0;flex:1;background:var(--input-bg);color:var(--text-color);border:1px solid var(--border-color);padding:6px;border-radius:4px;font-size:0.85em">
-          <input type="number" min="0" step="1" value="${eScore}" onchange="window.updateMatchData(${match.id}, 'enemy_points', this.value)" placeholder="Враг" style="min-width:0;flex:1;background:var(--input-bg);color:var(--text-color);border:1px solid var(--border-color);padding:6px;border-radius:4px;font-size:0.85em">
+          <input type="number" min="0" value="${cScore}" onchange="window.updateMatchData(${match.id}, 'clan_score', this.value)" style="flex:1;background:var(--input-bg);color:var(--text-color);border:1px solid var(--border-color);padding:5px;border-radius:4px;font-size:0.8em">
+          <input type="number" min="0" value="${eScore}" onchange="window.updateMatchData(${match.id}, 'enemy_points', this.value)" style="flex:1;background:var(--input-bg);color:var(--text-color);border:1px solid var(--border-color);padding:5px;border-radius:4px;font-size:0.8em">
         </div>
-        <label style="font-size:0.72em;color:var(--text-muted);font-weight:bold">ГИЛЬЗЫ (ПУСТО = АВТО)</label>
-        <input type="number" value="${match.gears_earned !== null ? match.gears_earned : ''}" onchange="window.updateMatchData(${match.id}, 'gears_earned', this.value)" placeholder="Авто: ${gearsEarned}" style="background:var(--input-bg);color:#9cdcfe;border:1px solid var(--border-color);padding:7px;border-radius:4px;font-size:0.85em;font-weight:bold">
-        <button class="btn btn-danger" style="padding:5px;font-size:0.75em" onclick="window.deleteMatch(${match.id})">Удалить матч</button>
-      </div>` : ''
+        <label style="font-size:0.7em;color:var(--text-muted);font-weight:bold">ГИЛЬЗЫ (ПУСТО=АВТО)</label>
+        <input type="number" value="${match.gears_earned !== null ? match.gears_earned : ''}" onchange="window.updateMatchData(${match.id}, 'gears_earned', this.value)" placeholder="${gearsEarned}" style="background:var(--input-bg);color:#9cdcfe;border:1px solid var(--border-color);padding:5px;border-radius:4px;font-size:0.8em;font-weight:bold">
+        <button class="btn btn-danger" style="padding:5px;font-size:0.75em;margin-top:5px" onclick="window.deleteMatch(${match.id})">🗑 Удалить</button>
+      </div>`
+
+    const editBtn = state.isAdmin ? `<button class="btn" style="padding:5px;font-size:0.75em;margin-top:8px;background:var(--accent-color);color:#000" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'flex':'none'">✏️ Редактировать</button>${editForm}` : ''
 
     timeline.innerHTML += `
       <div class="history-card ${scoreClass}">
-        <div style="font-size:0.9em;color:var(--accent-color);font-weight:bold">Этап ${match.stage_number ?? '-'}</div>
+        <div style="font-size:1.1em;color:var(--accent-color);font-weight:bold">Этап ${match.stage_number ?? '-'}</div>
         <div style="font-size:0.85em;color:#9cdcfe">🗺️ ${escapeHtml(mapName)}</div>
         <div style="font-size:0.8em;color:var(--text-muted)">${dateStr}</div>
         <div style="font-size:0.95em;font-weight:bold;margin-top:5px">vs ${escapeHtml(opponent)}</div>
-        <div style="font-size:1.4em;font-weight:bold;font-family:'Courier New',monospace" class="${scoreClass === 'win' ? 'score-win' : scoreClass === 'loss' ? 'score-loss' : ''}">${cScore} : ${eScore}</div>
-        <div style="font-size:0.85em;color:var(--text-muted)">${winText}</div>
+        <div style="font-size:1.6em;font-weight:bold;font-family:'Courier New',monospace" class="${scoreClass === 'win' ? 'score-win' : scoreClass === 'loss' ? 'score-loss' : ''}">${cScore} : ${eScore}</div>
+        <div style="font-size:0.9em;color:${scoreClass === 'win' ? 'var(--success-color)' : scoreClass === 'loss' ? 'var(--danger-color)' : 'var(--text-muted)'};font-weight:bold">${winText}</div>
         ${gearsEarned > 0 ? `<div style="font-size:0.85em;color:#9cdcfe;font-weight:bold">+${gearsEarned} гильз</div>` : ''}
-        ${adminEdit}
+        ${editBtn}
       </div>`
   })
   renderHistoryChart(wins, losses, draws)
@@ -101,7 +103,6 @@ export async function addMatchHistory() {
   const date = prompt('Дата (ГГГГ-ММ-ДД):', new Date().toISOString().split('T')[0])
   if (!date) return
   const seasonId = (state.activeSeasonId === 'all' || !state.activeSeasonId) ? 1 : state.activeSeasonId
-  // Авто-нумерация этапа: берём последний stage_number + 1, макс 12
   const { data: lastMatch } = await supabaseClient.from('clan_matches').select('stage_number').order('stage_number', { ascending: false }).limit(1).maybeSingle()
   const nextStage = lastMatch?.stage_number ? Math.min(lastMatch.stage_number + 1, 12) : 1
   const { error } = await supabaseClient.from('clan_matches').insert([{
@@ -125,7 +126,7 @@ export async function updateMatchData(id: number, field: string, value: string) 
   } else if (field === 'enemy_name' || field === 'map_name') val = String(value || '').trim()
   const { error } = await supabaseClient.from('clan_matches').update({ [field]: val }).eq('id', id)
   if (error) { showToast('Не удалось сохранить: ' + error.message, 'error'); return }
-  showToast('Изменения сохранены', 'success'); await loadMatchHistory()
+  showToast('Сохранено', 'success'); await loadMatchHistory()
 }
 
 export async function deleteMatch(id: number) {
