@@ -77,7 +77,7 @@ Object.assign(w, {
   openMatchEdit: history.openMatchEdit, closeMatchEdit: history.closeMatchEdit,
   saveMatchEdit: history.saveMatchEdit, deleteMatchFromModal: history.deleteMatchFromModal,
   scrollToLastMatch: history.scrollToLastMatch, scrollToFirstMatch: history.scrollToFirstMatch,
-  updateMatchData: history.updateMatchData, deleteMatch: history.deleteMatch,
+  
   loadFines: fines.loadFines, addFine: fines.addFine, toggleFineStatus: fines.toggleFineStatus, deleteFine: fines.deleteFine,
   loadAnalytics: analytics.loadAnalytics,
   sendAnalyticsScreenshot: analytics.sendAnalyticsScreenshot, sendRosterScreenshot: analytics.sendRosterScreenshot,
@@ -88,7 +88,7 @@ Object.assign(w, {
     document.querySelector('.nav-item[data-tab="tab-profile"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     const p = state.allPlayers.find(x => x.id === playerId);
     if (p) setTimeout(() => profile.selectPlayer(p), 50);
-  },
+  }
 });
 
 async function init() {
