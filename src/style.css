@@ -911,3 +911,22 @@ html, body {
 #tab-history {
   height: calc(100vh - 140px) !important;
 }
+
+
+/* ===== МОДАЛЬНОЕ ОКНО РЕДАКТИРОВАНИЯ МАТЧА ===== */
+#match-edit-modal .modal-content {
+  max-width: 500px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+#match-edit-modal .form-group {
+  margin-bottom: 15px;
+}
+
+#match-edit-modal .form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}

@@ -419,5 +419,27 @@
   </div>
 
   <script type="module" src="/src/main.ts"></script>
+
+  <div id="match-edit-modal" class="modal-overlay" style="display:none">
+    <div class="modal-content" style="max-width:500px">
+      <h3 style="text-align:center;color:var(--accent-color);margin-top:0;text-transform:uppercase">Редактировать матч</h3>
+      <input type="hidden" id="edit-match-id" value="">
+      <div class="form-group"><label>Дата</label><input type="date" id="edit-match-date" value=""></div>
+      <div class="form-group"><label>Этап</label><input type="number" id="edit-match-stage" value="" min="1" max="12"></div>
+      <div class="form-group"><label>Вражеский клан</label><input type="text" id="edit-match-enemy" value="" placeholder="Название врага"></div>
+      <div class="form-group"><label>Карта</label><input type="text" id="edit-match-map" value="" placeholder="Название карты"></div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Наш счёт</label><input type="number" id="edit-match-clan-score" value="" min="0"></div>
+        <div class="form-group"><label>Счёт врага</label><input type="number" id="edit-match-enemy-score" value="" min="0"></div>
+      </div>
+      <div class="form-group"><label>Гильзы (пусто = авто)</label><input type="number" id="edit-match-gears" value="" min="0" placeholder="Авто"></div>
+      <div style="display:flex;gap:10px;margin-top:20px">
+        <button class="btn" style="flex:1;background:var(--accent-color);color:#000" onclick="saveMatchEdit()">💾 Сохранить</button>
+        <button class="btn btn-danger" style="flex:1" onclick="deleteMatchFromModal()">🗑 Удалить</button>
+        <button class="btn" style="flex:1;background:var(--card-bg)" onclick="closeMatchEdit()">Отмена</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

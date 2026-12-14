@@ -74,6 +74,8 @@ Object.assign(w, {
   sortTops: profile.sortTops,
   loadMatchHistory: history.loadMatchHistory, addMatchHistory: history.addMatchHistory,
   setHistoryFilter: history.setHistoryFilter, searchHistory: history.searchHistory,
+  openMatchEdit: history.openMatchEdit, closeMatchEdit: history.closeMatchEdit,
+  saveMatchEdit: history.saveMatchEdit, deleteMatchFromModal: history.deleteMatchFromModal,
   scrollToLastMatch: history.scrollToLastMatch, scrollToFirstMatch: history.scrollToFirstMatch,
   updateMatchData: history.updateMatchData, deleteMatch: history.deleteMatch,
   loadFines: fines.loadFines, addFine: fines.addFine, toggleFineStatus: fines.toggleFineStatus, deleteFine: fines.deleteFine,
