@@ -681,10 +681,14 @@ html, body {
 
 /* ===== ИСТОРИЯ: ФИКСИРОВАННАЯ ПАНЕЛЬ + ПРОКРУТКА МАТЧЕЙ ===== */
 #tab-history {
+  display: none !important;
+  flex-direction: column;
+  height: calc(100vh - 200px);
+  overflow: hidden;
+}
+
+#tab-history.active {
   display: flex !important;
-  flex-direction: column !important;
-  height: calc(100vh - 200px) !important;
-  overflow: hidden !important;
 }
 
 .history-top-panel {
