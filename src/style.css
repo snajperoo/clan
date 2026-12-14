@@ -807,3 +807,107 @@ html, body {
     flex-direction: column;
   }
 }
+
+
+/* ===== ИСТОРИЯ: ПАНЕЛЬ УПРАВЛЕНИЯ ===== */
+.history-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  padding: 12px 15px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  margin-bottom: 15px;
+  flex-shrink: 0;
+}
+
+.history-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.history-filter-btn {
+  padding: 6px 14px;
+  background: var(--input-bg);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.85em;
+  font-weight: bold;
+  transition: 0.2s;
+  font-family: 'Courier New', monospace;
+}
+
+.history-filter-btn:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.history-filter-btn.active {
+  background: var(--accent-color);
+  color: #000;
+  border-color: var(--accent-color);
+}
+
+.history-filter-btn[data-filter="win"].active {
+  background: var(--success-color);
+  border-color: var(--success-color);
+}
+
+.history-filter-btn[data-filter="loss"].active {
+  background: var(--danger-color);
+  border-color: var(--danger-color);
+  color: #fff;
+}
+
+.history-filter-btn[data-filter="draw"].active {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+.btn-sm {
+  padding: 6px 10px;
+  font-size: 0.85em;
+  background: var(--card-bg);
+  color: var(--text-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-sm:hover {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+/* Уменьшаем высоту панели чтобы матчи влезли */
+.history-top-panel {
+  padding: 10px 0 !important;
+}
+
+.history-stats-row {
+  margin-bottom: 10px !important;
+}
+
+.history-stat-card {
+  padding: 10px 15px !important;
+}
+
+.history-stat-card strong {
+  font-size: 1.8em !important;
+}
+
+.history-winrate-section {
+  margin-bottom: 5px !important;
+  gap: 20px !important;
+}
+
+#tab-history {
+  height: calc(100vh - 140px) !important;
+}

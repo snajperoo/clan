@@ -5,6 +5,10 @@ import { getTierData } from '../config/tiers'
 import { showToast, escapeHtml } from '../utils/ui'
 import { Chart } from 'chart.js'
 
+let historyCache: any[] = []
+let currentFilter = 'all'
+let searchQuery = ''
+
 export async function loadMatchHistory() {
   const timeline = document.getElementById('history-timeline'); if (!timeline) return
   timeline.innerHTML = '<div style="text-align:center;width:100%">Загрузка...</div>'
@@ -13,11 +17,14 @@ export async function loadMatchHistory() {
   q = filterBySeason(q)
   const { data: matches } = await q
 
+  historyCache = matches || []
+  renderHistoryStats()
+  renderHistoryCards()
+}
+
+function renderHistoryStats() {
+  const matches = historyCache
   let wins = 0, losses = 0, draws = 0, totalRating = 1000, totalGears = 0
-  if (!matches?.length) {
-    timeline.innerHTML = '<div style="text-align:center;width:100%">Нет матчей</div>'
-    renderHistoryChart(0, 0, 0); updateHistoryStats(1000, 'E', 0, 0, 0, 0); return
-  }
 
   matches.forEach(match => {
     const cScore = match.clan_score || 0, eScore = match.enemy_points || 0
@@ -34,24 +41,51 @@ export async function loadMatchHistory() {
 
   const finalTier = getTierData(totalRating)
   updateHistoryStats(totalRating, finalTier.name, totalGears, wins, losses, draws)
+  renderHistoryChart(wins, losses, draws)
+}
+
+function renderHistoryCards() {
+  const timeline = document.getElementById('history-timeline'); if (!timeline) return
+
+  let matches = [...historyCache]
+  if (currentFilter !== 'all') {
+    matches = matches.filter(m => {
+      const c = m.clan_score || 0, e = m.enemy_points || 0
+      if (currentFilter === 'win') return c > e
+      if (currentFilter === 'loss') return c < e
+      if (currentFilter === 'draw') return c === e
+      return true
+    })
+  }
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase()
+    matches = matches.filter(m =>
+      (m.enemy_name || '').toLowerCase().includes(q) ||
+      (m.map_name || '').toLowerCase().includes(q) ||
+      String(m.stage_number || '').includes(q)
+    )
+  }
+
+  const total = historyCache.length
+  const shown = matches.length
+  const counter = document.getElementById('history-counter')
+  if (counter) counter.textContent = `Показано ${shown} из ${total}`
+
+  if (!matches.length) {
+    timeline.innerHTML = '<div style="text-align:center;width:100%;padding:40px;color:var(--text-muted)">Нет матчей по фильтру</div>'
+    return
+  }
 
   timeline.innerHTML = ''
-  const ordered = [...matches].sort((a, b) => {
-    const sA = Number.isFinite(Number(a.stage_number)) && a.stage_number !== null ? Number(a.stage_number) : Number.MAX_SAFE_INTEGER
-    const sB = Number.isFinite(Number(b.stage_number)) && b.stage_number !== null ? Number(b.stage_number) : Number.MAX_SAFE_INTEGER
-    if (sA !== sB) return sA - sB
-    return String(a.match_date || '').localeCompare(String(b.match_date || ''))
-  })
-
-  ordered.forEach(match => {
+  matches.forEach(match => {
     const dateStr = match.match_date ? new Date(match.match_date).toLocaleDateString('ru-RU') : 'Без даты'
     const cScore = match.clan_score || 0, eScore = match.enemy_points || 0
     const opponent = match.enemy_name || 'Неизвестный', mapName = match.map_name || '—'
-    let scoreClass = '', winText = '', gearsEarned = 0
-    const tierAtMatch = getTierData(totalRating)
-    if (cScore > eScore) { scoreClass = 'win'; winText = 'ПОБЕДА'; gearsEarned = tierAtMatch.winGears }
-    else if (cScore < eScore) { scoreClass = 'loss'; winText = 'ПОРАЖЕНИЕ'; if (cScore >= eScore * 0.2) gearsEarned = tierAtMatch.lossGears }
-    else winText = 'НИЧЬЯ'
+    let scoreClass = '', winText = '', winIcon = '', gearsEarned = 0
+    const tierAtMatch = getTierData(1000)
+    if (cScore > eScore) { scoreClass = 'win'; winText = 'ПОБЕДА'; winIcon = '✅'; gearsEarned = tierAtMatch.winGears }
+    else if (cScore < eScore) { scoreClass = 'loss'; winText = 'ПОРАЖЕНИЕ'; winIcon = '❌'; if (cScore >= eScore * 0.2) gearsEarned = tierAtMatch.lossGears }
+    else { winText = 'НИЧЬЯ'; winIcon = '➖' }
     if (match.gears_earned !== null && match.gears_earned !== undefined) gearsEarned = match.gears_earned
 
     const editForm = `
@@ -76,7 +110,10 @@ export async function loadMatchHistory() {
 
     timeline.innerHTML += `
       <div class="history-card ${scoreClass}">
-        <div style="font-size:1.1em;color:var(--accent-color);font-weight:bold">Этап ${match.stage_number ?? '-'}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-size:1.1em;color:var(--accent-color);font-weight:bold">Этап ${match.stage_number ?? '-'}</div>
+          <div style="font-size:1.3em">${winIcon}</div>
+        </div>
         <div style="font-size:0.85em;color:#9cdcfe">🗺️ ${escapeHtml(mapName)}</div>
         <div style="font-size:0.8em;color:var(--text-muted)">${dateStr}</div>
         <div style="font-size:0.95em;font-weight:bold;margin-top:5px">vs ${escapeHtml(opponent)}</div>
@@ -86,7 +123,32 @@ export async function loadMatchHistory() {
         ${editBtn}
       </div>`
   })
-  renderHistoryChart(wins, losses, draws)
+
+  // Автопрокрутка к концу
+  setTimeout(() => { timeline.scrollLeft = timeline.scrollWidth }, 100)
+}
+
+export function setHistoryFilter(filter: string) {
+  currentFilter = filter
+  document.querySelectorAll('.history-filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === filter)
+  })
+  renderHistoryCards()
+}
+
+export function searchHistory(query: string) {
+  searchQuery = query
+  renderHistoryCards()
+}
+
+export function scrollToLastMatch() {
+  const timeline = document.getElementById('history-timeline')
+  if (timeline) timeline.scrollLeft = timeline.scrollWidth
+}
+
+export function scrollToFirstMatch() {
+  const timeline = document.getElementById('history-timeline')
+  if (timeline) timeline.scrollLeft = 0
 }
 
 function updateHistoryStats(rating: number, tierName: string, gears: number, wins: number, losses: number, draws: number) {

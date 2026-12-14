@@ -253,6 +253,20 @@
               <button class="btn" onclick="addMatchHistory()">Добавить матч</button>
             </div>
           </div>
+          <div class="history-controls">
+            <div class="history-filters">
+              <button class="history-filter-btn active" data-filter="all" onclick="setHistoryFilter('all')">Все</button>
+              <button class="history-filter-btn" data-filter="win" onclick="setHistoryFilter('win')">✅ Победы</button>
+              <button class="history-filter-btn" data-filter="loss" onclick="setHistoryFilter('loss')">❌ Поражения</button>
+              <button class="history-filter-btn" data-filter="draw" onclick="setHistoryFilter('draw')">➖ Ничьи</button>
+            </div>
+            <input type="text" id="history-search" placeholder="🔍 Поиск по врагу/карте..." oninput="searchHistory(this.value)" class="search-input" style="flex:1;max-width:300px;margin:0">
+            <div style="display:flex;gap:5px;align-items:center">
+              <span id="history-counter" style="color:var(--text-muted);font-size:0.85em;white-space:nowrap">Показано 0 из 0</span>
+              <button class="btn btn-sm" onclick="scrollToFirstMatch()" title="К началу">⏮</button>
+              <button class="btn btn-sm" onclick="scrollToLastMatch()" title="К последнему">⏭</button>
+            </div>
+          </div>
           <div class="horizontal-history" id="history-timeline"></div>
         </div>
 
