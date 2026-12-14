@@ -9,8 +9,19 @@ let historyCache: any[] = []
 let currentFilter = 'all'
 let searchQuery = ''
 
+function getVal(id: string): string {
+  const el = document.getElementById(id) as HTMLInputElement | null
+  return el ? el.value : ''
+}
+
+function setVal(id: string, val: string) {
+  const el = document.getElementById(id) as HTMLInputElement | null
+  if (el) el.value = val
+}
+
 export async function loadMatchHistory() {
-  const timeline = document.getElementById('history-timeline'); if (!timeline) return
+  const timeline = document.getElementById('history-timeline')
+  if (!timeline) return
   timeline.innerHTML = '<div style="text-align:center;width:100%">Загрузка...</div>'
 
   let q = supabaseClient.from('clan_matches').select('*').order('stage_number', { ascending: true, nullsFirst: false }).order('match_date', { ascending: true })
@@ -45,7 +56,8 @@ function renderHistoryStats() {
 }
 
 function renderHistoryCards() {
-  const timeline = document.getElementById('history-timeline'); if (!timeline) return
+  const timeline = document.getElementById('history-timeline')
+  if (!timeline) return
 
   let matches = [...historyCache]
   if (currentFilter !== 'all') {
@@ -88,7 +100,7 @@ function renderHistoryCards() {
     else { winText = 'НИЧЬЯ'; winIcon = '➖' }
     if (match.gears_earned !== null && match.gears_earned !== undefined) gearsEarned = match.gears_earned
 
-    const editBtn = state.isAdmin ? `<button class="btn" style="padding:5px;font-size:0.75em;margin-top:8px;background:var(--accent-color);color:#000" onclick="window.openMatchEdit(${match.id})">✏️ Редактировать</button>` : ''
+    const editBtn = state.isAdmin ? `<button class="btn" style="padding:5px;font-size:0.75em;margin-top:8px;background:var(--accent-color);color:#000" onclick="event.stopPropagation();window.openMatchEdit(${match.id})">✏️ Редактировать</button>` : ''
 
     timeline.innerHTML += `
       <div class="history-card ${scoreClass}" onclick="window.openMatchEdit(${match.id})" style="cursor:pointer">
@@ -117,15 +129,14 @@ export function openMatchEdit(id: number) {
   const modal = document.getElementById('match-edit-modal')
   if (!modal) return
 
-  // Заполняем форму
-  (document.getElementById('edit-match-id') as HTMLInputElement).value = String(match.id)
-  (document.getElementById('edit-match-date') as HTMLInputElement).value = match.match_date || ''
-  (document.getElementById('edit-match-stage') as HTMLInputElement).value = String(match.stage_number ?? '')
-  (document.getElementById('edit-match-enemy') as HTMLInputElement).value = match.enemy_name || ''
-  (document.getElementById('edit-match-map') as HTMLInputElement).value = match.map_name || ''
-  (document.getElementById('edit-match-clan-score') as HTMLInputElement).value = String(match.clan_score || 0)
-  (document.getElementById('edit-match-enemy-score') as HTMLInputElement).value = String(match.enemy_points || 0)
-  (document.getElementById('edit-match-gears') as HTMLInputElement).value = match.gears_earned !== null ? String(match.gears_earned) : ''
+  setVal('edit-match-id', String(match.id))
+  setVal('edit-match-date', match.match_date || '')
+  setVal('edit-match-stage', String(match.stage_number ?? ''))
+  setVal('edit-match-enemy', match.enemy_name || '')
+  setVal('edit-match-map', match.map_name || '')
+  setVal('edit-match-clan-score', String(match.clan_score || 0))
+  setVal('edit-match-enemy-score', String(match.enemy_points || 0))
+  setVal('edit-match-gears', match.gears_earned !== null && match.gears_earned !== undefined ? String(match.gears_earned) : '')
 
   modal.style.display = 'flex'
 }
@@ -137,17 +148,16 @@ export function closeMatchEdit() {
 
 export async function saveMatchEdit() {
   if (!state.isAdmin) return
-  const idEl = document.getElementById('edit-match-id') as HTMLInputElement
-  const id = Number(idEl.value)
+  const id = Number(getVal('edit-match-id'))
   if (!id) { showToast('ID матча не найден', 'error'); return }
 
-  const date = (document.getElementById('edit-match-date') as HTMLInputElement).value || ''
-  const stage = (document.getElementById('edit-match-stage') as HTMLInputElement).value
-  const enemy = (document.getElementById('edit-match-enemy') as HTMLInputElement).value || ''
-  const map = (document.getElementById('edit-match-map') as HTMLInputElement).value || ''
-  const clanScore = (document.getElementById('edit-match-clan-score') as HTMLInputElement).value
-  const enemyScore = (document.getElementById('edit-match-enemy-score') as HTMLInputElement).value
-  const gears = (document.getElementById('edit-match-gears') as HTMLInputElement).value
+  const date = getVal('edit-match-date')
+  const stage = getVal('edit-match-stage')
+  const enemy = getVal('edit-match-enemy')
+  const map = getVal('edit-match-map')
+  const clanScore = getVal('edit-match-clan-score')
+  const enemyScore = getVal('edit-match-enemy-score')
+  const gears = getVal('edit-match-gears')
 
   const update: any = {
     match_date: date,
@@ -171,7 +181,7 @@ export async function saveMatchEdit() {
 
 export async function deleteMatchFromModal() {
   if (!state.isAdmin) return
-  const id = Number((document.getElementById('edit-match-id') as HTMLInputElement).value)
+  const id = Number(getVal('edit-match-id'))
   if (!id) return
   if (!confirm('Удалить этот матч?')) return
 
@@ -180,7 +190,7 @@ export async function deleteMatchFromModal() {
 
   showToast('Удалено', 'success')
   closeMatchEdit()
-  loadMatchHistory()
+  await loadMatchHistory()
 }
 
 export function setHistoryFilter(filter: string) {
@@ -232,7 +242,8 @@ export async function addMatchHistory() {
 }
 
 function renderHistoryChart(wins: number, losses: number, draws = 0) {
-  const canvas = document.getElementById('matchHistoryChart') as HTMLCanvasElement; if (!canvas) return
+  const canvas = document.getElementById('matchHistoryChart') as HTMLCanvasElement | null
+  if (!canvas) return
   if (state.myChart) state.myChart.destroy()
   const hasData = wins > 0 || losses > 0 || draws > 0
   state.myChart = new Chart(canvas, {
