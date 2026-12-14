@@ -131,7 +131,7 @@ function renderHistoryCards() {
 export function setHistoryFilter(filter: string) {
   currentFilter = filter
   document.querySelectorAll('.history-filter-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.filter === filter)
+    btn.classList.toggle('active', (btn as HTMLElement).dataset.filter === filter)
   })
   renderHistoryCards()
 }
