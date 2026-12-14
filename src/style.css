@@ -759,6 +759,7 @@ html, body {
   overflow-y: auto;
   padding: 15px 5px;
   align-items: flex-start;
+  min-height: 350px;
 }
 
 .horizontal-history::-webkit-scrollbar {
@@ -779,6 +780,7 @@ html, body {
 .history-card {
   min-width: 240px;
   max-width: 240px;
+  min-height: 280px;
   background: var(--card-bg);
   border-radius: var(--radius);
   padding: 15px;
@@ -888,7 +890,7 @@ html, body {
 
 /* Уменьшаем высоту панели чтобы матчи влезли */
 .history-top-panel {
-  padding: 10px 0 !important;
+  padding: 5px 0 !important;
 }
 
 .history-stats-row {
@@ -896,20 +898,20 @@ html, body {
 }
 
 .history-stat-card {
-  padding: 10px 15px !important;
+  padding: 8px 12px !important;
 }
 
 .history-stat-card strong {
-  font-size: 1.8em !important;
+  font-size: 1.5em !important;
 }
 
 .history-winrate-section {
-  margin-bottom: 5px !important;
-  gap: 20px !important;
+  margin-bottom: 0px !important;
+  gap: 15px !important;
 }
 
 #tab-history {
-  height: calc(100vh - 140px) !important;
+  height: calc(100vh - 100px) !important;
 }
 
 
