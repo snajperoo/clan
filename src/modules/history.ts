@@ -118,14 +118,14 @@ export function openMatchEdit(id: number) {
   if (!modal) return
 
   // Заполняем форму
-  document.getElementById('edit-match-id').setAttribute('value', String(match.id))
-  document.getElementById('edit-match-date').setAttribute('value', match.match_date || '')
-  document.getElementById('edit-match-stage').setAttribute('value', String(match.stage_number ?? ''))
-  document.getElementById('edit-match-enemy').setAttribute('value', match.enemy_name || '')
-  document.getElementById('edit-match-map').setAttribute('value', match.map_name || '')
-  document.getElementById('edit-match-clan-score').setAttribute('value', String(match.clan_score || 0))
-  document.getElementById('edit-match-enemy-score').setAttribute('value', String(match.enemy_points || 0))
-  document.getElementById('edit-match-gears').setAttribute('value', match.gears_earned !== null ? String(match.gears_earned) : '')
+  (document.getElementById('edit-match-id') as HTMLInputElement).value = String(match.id)
+  (document.getElementById('edit-match-date') as HTMLInputElement).value = match.match_date || ''
+  (document.getElementById('edit-match-stage') as HTMLInputElement).value = String(match.stage_number ?? '')
+  (document.getElementById('edit-match-enemy') as HTMLInputElement).value = match.enemy_name || ''
+  (document.getElementById('edit-match-map') as HTMLInputElement).value = match.map_name || ''
+  (document.getElementById('edit-match-clan-score') as HTMLInputElement).value = String(match.clan_score || 0)
+  (document.getElementById('edit-match-enemy-score') as HTMLInputElement).value = String(match.enemy_points || 0)
+  (document.getElementById('edit-match-gears') as HTMLInputElement).value = match.gears_earned !== null ? String(match.gears_earned) : ''
 
   modal.style.display = 'flex'
 }
@@ -137,16 +137,17 @@ export function closeMatchEdit() {
 
 export async function saveMatchEdit() {
   if (!state.isAdmin) return
-  const id = Number(document.getElementById('edit-match-id').getAttribute('value'))
+  const idEl = document.getElementById('edit-match-id') as HTMLInputElement
+  const id = Number(idEl.value)
   if (!id) { showToast('ID матча не найден', 'error'); return }
 
-  const date = document.getElementById('edit-match-date').getAttribute('value') || ''
-  const stage = document.getElementById('edit-match-stage').getAttribute('value')
-  const enemy = document.getElementById('edit-match-enemy').getAttribute('value') || ''
-  const map = document.getElementById('edit-match-map').getAttribute('value') || ''
-  const clanScore = document.getElementById('edit-match-clan-score').getAttribute('value')
-  const enemyScore = document.getElementById('edit-match-enemy-score').getAttribute('value')
-  const gears = document.getElementById('edit-match-gears').getAttribute('value')
+  const date = (document.getElementById('edit-match-date') as HTMLInputElement).value || ''
+  const stage = (document.getElementById('edit-match-stage') as HTMLInputElement).value
+  const enemy = (document.getElementById('edit-match-enemy') as HTMLInputElement).value || ''
+  const map = (document.getElementById('edit-match-map') as HTMLInputElement).value || ''
+  const clanScore = (document.getElementById('edit-match-clan-score') as HTMLInputElement).value
+  const enemyScore = (document.getElementById('edit-match-enemy-score') as HTMLInputElement).value
+  const gears = (document.getElementById('edit-match-gears') as HTMLInputElement).value
 
   const update: any = {
     match_date: date,
@@ -165,12 +166,12 @@ export async function saveMatchEdit() {
 
   showToast('Сохранено', 'success')
   closeMatchEdit()
-  loadMatchHistory()
+  await loadMatchHistory()
 }
 
 export async function deleteMatchFromModal() {
   if (!state.isAdmin) return
-  const id = Number(document.getElementById('edit-match-id').getAttribute('value'))
+  const id = Number((document.getElementById('edit-match-id') as HTMLInputElement).value)
   if (!id) return
   if (!confirm('Удалить этот матч?')) return
 
