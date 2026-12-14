@@ -683,7 +683,7 @@ html, body {
 #tab-history {
   display: none !important;
   flex-direction: column;
-  height: calc(100vh - 200px);
+  height: calc(100vh - 140px);
   overflow: hidden;
 }
 
@@ -746,7 +746,7 @@ html, body {
   overflow-x: auto !important;
   overflow-y: hidden !important;
   padding: 15px 5px;
-  min-height: 0 !important;
+  align-items: flex-start;
 }
 
 .horizontal-history::-webkit-scrollbar {
