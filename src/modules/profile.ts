@@ -5,27 +5,9 @@ import { showToast, initSearchableSelect, escapeHtml } from '../utils/ui'
 import { getTierData } from '../config/tiers'
 import type { Player } from '../types/database'
 
-export function renderTops() {
-  const loading = document.getElementById('loading-tops'); if (loading) loading.style.display = 'none'
-  const table = document.getElementById('table-tops'); if (table) table.style.display = 'block'
-  const tbody = document.getElementById('players-table-body'); if (!tbody) return
 
-  const sorted = [...state.activePlayers].sort((a, b) => {
-    const va: any = a[state.currentSortColumn as keyof Player] ?? ''
-    const vb: any = b[state.currentSortColumn as keyof Player] ?? ''
-    if (typeof va === 'string' && typeof vb === 'string') return state.currentSortDirection === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va)
-    return state.currentSortDirection === 'asc' ? (parseFloat(va) || 0) - (parseFloat(vb) || 0) : (parseFloat(vb) || 0) - (parseFloat(va) || 0)
-  })
 
-  if (sorted.length === 0) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--text-muted)">Нет данных за этот период</td></tr>'; return }
-  tbody.innerHTML = sorted.map((p, i) => `<tr><td>#${i + 1}</td><td><strong>${escapeHtml(p.nickname)}</strong></td><td>${p.kd}</td><td>${p.kda}</td><td style="color:var(--accent-color);font-weight:bold">${p.points}</td></tr>`).join('')
-}
 
-export function sortTops(column: string) {
-  if (state.currentSortColumn === column) state.currentSortDirection = state.currentSortDirection === 'asc' ? 'desc' : 'asc'
-  else { state.currentSortColumn = column; state.currentSortDirection = 'desc' }
-  renderTops()
-}
 
 export function fillPlayerSelects() {
   const select = document.getElementById('fine-player') as HTMLSelectElement; if (!select) return
@@ -275,3 +257,74 @@ export async function deletePlayerNote(noteId: number, playerId: number) {
   await (await import('./data')).loadAllData()
   await loadPlayerNotes(playerId)
 }
+
+// ===== ТОПЫ: данные только из загруженных скриншотов =====
+const STATS_TABLE = 'player_match_stats'   // <-- таблица куда пишется распознавание
+const COL_KILLS = 'kills'
+const COL_DEATHS = 'deaths'
+const COL_ASSISTS = 'assists'
+const COL_POINTS = 'points'
+
+let topsCache: any[] = []
+
+export async function loadTopsFromScreenshots() {
+  const { data, error } = await supabaseClient
+    .from(STATS_TABLE)
+    .select('*')
+  if (error) {
+    console.error('Tops load error:', error)
+    topsCache = []
+    return
+  }
+  // Агрегируем по игроку
+  const agg: Record<number, { kills: number; deaths: number; assists: number; points: number }> = {}
+  ;(data || []).forEach(row => {
+    const pid = row.player_id
+    if (pid === null || pid === undefined) return
+    if (!agg[pid]) agg[pid] = { kills: 0, deaths: 0, assists: 0, points: 0 }
+    agg[pid].kills += Number(row[COL_KILLS] || 0)
+    agg[pid].deaths += Number(row[COL_DEATHS] || 0)
+    agg[pid].assists += Number(row[COL_ASSISTS] || 0)
+    agg[pid].points += Number(row[COL_POINTS] || 0)
+  })
+
+  topsCache = Object.keys(agg).map(pid => {
+    const a = agg[Number(pid)]
+    const player = state.allPlayers.find(p => p.id === Number(pid))
+    const kd = a.deaths > 0 ? a.kills / a.deaths : a.kills
+    const kda = a.deaths > 0 ? (a.kills + a.assists) / a.deaths : (a.kills + a.assists)
+    return {
+      id: Number(pid),
+      nickname: player?.nickname || ('Игрок #' + pid),
+      kd: Math.round(kd * 100) / 100,
+      kda: Math.round(kda * 100) / 100,
+      points: a.points,
+    }
+  }).sort((x, y) => y.points - x.points || y.kd - x.kd)
+}
+
+export function renderTops() {
+  const tbody = document.getElementById('players-table-body')
+  const tableWrap = document.getElementById('table-tops')
+  const loading = document.getElementById('loading-tops')
+  if (!tbody) return
+
+  if (loading) loading.style.display = 'none'
+  if (tableWrap) tableWrap.style.display = 'block'
+
+  if (!topsCache.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:30px">Нет данных из скриншотов</td></tr>'
+    return
+  }
+
+  tbody.innerHTML = topsCache.map((p, i) => `
+    <tr class="top-row" onclick="window.goToPlayerProfile(${p.id})">
+      <td class="rank-cell">#${i + 1}</td>
+      <td class="nick-cell">${escapeHtml(p.nickname)}</td>
+      <td class="${p.kd >= 1 ? 'kd-good' : 'kd-bad'}">${p.kd}</td>
+      <td class="${p.kda >= 1 ? 'kd-good' : 'kd-bad'}">${p.kda}</td>
+      <td class="points-cell">${p.points}</td>
+    </tr>`).join('')
+}
+
+export function sortTops(_field: string) { /* сортировка отключена */ }
